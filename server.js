@@ -13,7 +13,6 @@ if (missing.length) {
 const MODEL = process.env.OPENAI_MODEL || 'gpt-4o-mini';
 
 const app = express();
-app.use(express.json({ limit: '50kb' }));
 app.use(express.static(path.join(__dirname, 'public')));
 
 const route = (fn) => (req, res) => fn(req, res).catch((err) => {
