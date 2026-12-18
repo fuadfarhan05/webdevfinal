@@ -1,0 +1,5 @@
+/* FlowState ships one typeface: Raleway, loaded from Google Fonts.
+   The product does the same (flowstate/src/styles/App.css imports the
+   variable Raleway axis 100..900, upright + italic). No local binaries
+   were provided with the brand assets. */
+@import url("https://fonts.googleapis.com/css2?family=Raleway:ital,wght@0,100..900;1,100..900&display=swap");

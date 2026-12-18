@@ -4,114 +4,156 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>PCP Helper · No-Show Call Assistant</title>
+  <!-- FlowState design system tokens (colour, type, spacing, radius, shadows, motion) -->
+  <link rel="stylesheet" href="flowstate/styles.css" />
   <link rel="stylesheet" href="styles.css" />
+  <script src="https://unpkg.com/lucide@0.453.0/dist/umd/lucide.min.js"></script>
 </head>
 <body>
-  <header class="topbar">
-    <div class="brand">
-      <div class="logo" aria-hidden="true">
-        <svg viewBox="0 0 24 24" width="22" height="22"><path fill="currentColor" d="M6.6 10.8a15.1 15.1 0 0 0 6.6 6.6l2.2-2.2c.3-.3.7-.4 1-.2 1.1.4 2.3.6 3.6.6.6 0 1 .4 1 1V20c0 .6-.4 1-1 1A17 17 0 0 1 3 4c0-.6.4-1 1-1h3.5c.6 0 1 .4 1 1 0 1.3.2 2.5.6 3.6.1.3 0 .7-.2 1l-2.3 2.2z"/></svg>
+  <div class="shell">
+    <!-- TopBar: wordmark left, actions right. No fill. -->
+    <header class="topbar">
+      <a class="wordmark" href="#queue" data-nav="queue">PCP Helper</a>
+      <div class="topbar-actions">
+        <span id="agent-tag" class="tag"></span>
+        <span id="voice-tag" class="tag"></span>
+        <button id="reset-btn" class="btn ghost sm" type="button"><span class="icon" data-icon="rotate-ccw"></span>Reset demo</button>
       </div>
-      <div>
-        <h1>PCP Helper</h1>
-        <p class="subtitle">No-show follow-up calls, handled by an AI agent</p>
+    </header>
+
+    <div class="frame">
+      <!-- Sidebar: flush column, label rows, selection by colour only -->
+      <nav class="sidebar" aria-label="Primary">
+        <ul>
+          <li><button class="nav-item" type="button" data-nav="queue"><span class="icon" data-icon="phone"></span>Follow-up Queue</button></li>
+          <li><button class="nav-item" type="button" data-nav="log"><span class="icon" data-icon="list"></span>Call Log</button></li>
+        </ul>
+        <div class="sidebar-spacer"></div>
+        <div class="sidebar-foot">
+          <span class="sidebar-foot-label">clinic</span>
+          <span id="clinic-name" class="sidebar-foot-value"></span>
+          <span id="clinic-phone" class="sidebar-foot-sub"></span>
+        </div>
+      </nav>
+
+      <!-- ContentCard: the one navy slab -->
+      <section class="content-card">
+        <!-- ===== Queue view ===== -->
+        <main id="view-queue" class="view" aria-label="Follow-up queue">
+          <section class="hero">
+            <h2 class="hero-greeting">Welcome back, <span class="bold">Front Desk</span></h2>
+            <div class="hero-panel">
+              <p id="hero-message" class="hero-message"></p>
+              <div class="hero-action">
+                <button id="call-next-btn" class="btn primary" type="button"><span class="icon" data-icon="phone-outgoing"></span>Call next patient</button>
+              </div>
+            </div>
+          </section>
+
+          <div class="work-grid">
+            <section>
+              <div class="section-header">
+                <div>
+                  <h3>Follow-up queue</h3>
+                  <p>Patients who missed yesterday's appointments.</p>
+                </div>
+              </div>
+              <div class="surface list" id="patient-rows"></div>
+            </section>
+
+            <!-- Call simulator -->
+            <aside class="surface phone" id="phone" aria-live="polite">
+              <div id="phone-idle" class="phone-idle">
+                <span class="icon idle-icon" data-icon="phone-call"></span>
+                <h4>Call simulator</h4>
+                <p>Pick a patient and press <strong>Call</strong>. The AI agent rings them and you answer as the patient, typed or spoken.</p>
+                <p class="small">Press the <span class="icon inline" data-icon="voicemail"></span> button to hear what happens when nobody picks up.</p>
+              </div>
+
+              <div id="phone-call" class="phone-call hidden">
+                <div class="call-head">
+                  <div class="call-who">
+                    <span id="call-name" class="call-name"></span>
+                    <span class="call-meta"><span id="call-phone"></span> · <span id="call-status">Connecting</span> · <span id="call-timer">0:00</span></span>
+                  </div>
+                  <button id="hangup-btn" class="btn danger sm" type="button"><span class="icon" data-icon="phone-off"></span>End call</button>
+                </div>
+
+                <details class="roleplay" id="roleplay" open>
+                  <summary>You are playing the patient</summary>
+                  <dl id="roleplay-info"></dl>
+                </details>
+
+                <div id="transcript" class="transcript"></div>
+
+                <div id="call-input" class="call-input">
+                  <div id="quick-replies" class="chips"></div>
+                  <form id="reply-form" class="reply-row">
+                    <button type="button" id="mic-btn" class="icon-btn" aria-label="Speak your answer" title="Speak your answer"><span class="icon" data-icon="mic"></span></button>
+                    <input id="reply-input" class="input" type="text" autocomplete="off" placeholder="Answer as the patient" maxlength="500" />
+                    <button type="submit" class="btn secondary" id="send-btn">Send</button>
+                  </form>
+                  <div class="call-actions">
+                    <label class="switch"><input type="checkbox" id="sound-toggle" checked /><span class="switch-track"><span class="switch-knob"></span></span>Sound</label>
+                    <label class="switch" title="Turn the mic on after the agent finishes speaking"><input type="checkbox" id="handsfree-toggle" /><span class="switch-track"><span class="switch-knob"></span></span>Hands-free</label>
+                  </div>
+                </div>
+
+                <div id="call-result" class="call-result hidden"></div>
+              </div>
+            </aside>
+          </div>
+
+          <section>
+            <div class="section-header">
+              <div>
+                <h3>Today's numbers</h3>
+                <p>What the agent took off your desk today.</p>
+              </div>
+            </div>
+            <aside class="surface stats" aria-label="Today's numbers">
+              <div class="stats-row">
+                <div class="stat"><span class="stat-value" id="stat-calls">0</span><span class="stat-label">calls completed</span></div>
+                <div class="stat"><span class="stat-value" id="stat-rescheduled">0</span><span class="stat-label">rescheduled</span></div>
+                <div class="stat"><span class="stat-value" id="stat-saved">0</span><span class="stat-label">minutes saved</span></div>
+              </div>
+              <div class="stats-milestone">
+                <div class="milestone-title">Queue progress</div>
+                <p id="milestone-sub" class="milestone-sub"></p>
+                <div class="progress">
+                  <div class="progress-track"><div class="progress-fill" id="progress-fill"></div></div>
+                  <span class="progress-label" id="progress-label"></span>
+                </div>
+              </div>
+            </aside>
+          </section>
+        </main>
+
+        <!-- ===== Call log view ===== -->
+        <main id="view-log" class="view hidden" aria-label="Call log">
+          <div class="section-header lg">
+            <div>
+              <h3>Call log</h3>
+              <p>Every call the agent made, with the transcript and a note for staff.</p>
+            </div>
+          </div>
+          <div id="call-log" class="log-list"></div>
+        </main>
+      </section>
+    </div>
+  </div>
+
+  <!-- Modal: navy, not white -->
+  <div id="modal" class="modal-scrim hidden" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+    <div class="modal">
+      <h3 id="modal-title">Reset the demo?</h3>
+      <p>This restores all six patients and clears every booking and the call log.</p>
+      <div class="modal-actions">
+        <button class="btn ghost" type="button" id="modal-cancel">Never mind</button>
+        <button class="btn danger" type="button" id="modal-confirm">Reset demo</button>
       </div>
     </div>
-    <div class="topbar-right">
-      <span id="clinic-name" class="clinic"></span>
-      <span id="agent-badge" class="badge"></span>
-      <span id="voice-badge" class="badge"></span>
-      <button id="reset-btn" class="btn ghost small" title="Restore the original demo patients">Reset demo</button>
-    </div>
-  </header>
-
-  <main class="layout">
-    <section class="stats" aria-label="Today's numbers">
-      <div class="stat"><span class="stat-value" id="stat-missed">0</span><span class="stat-label">Missed appointments</span></div>
-      <div class="stat"><span class="stat-value" id="stat-calls">0</span><span class="stat-label">Calls completed</span></div>
-      <div class="stat"><span class="stat-value" id="stat-rescheduled">0</span><span class="stat-label">Rescheduled</span></div>
-      <div class="stat accent"><span class="stat-value" id="stat-saved">0 min</span><span class="stat-label">Front desk time saved</span></div>
-    </section>
-
-    <section class="card queue">
-      <div class="card-head">
-        <div>
-          <h2>Follow-up queue</h2>
-          <p class="muted">Patients who missed yesterday's appointments</p>
-        </div>
-        <button id="call-next-btn" class="btn primary">Call next patient</button>
-      </div>
-      <div class="table-wrap">
-        <table>
-          <thead>
-            <tr><th>Patient</th><th>Missed appointment</th><th>Status</th><th class="right">Actions</th></tr>
-          </thead>
-          <tbody id="patient-rows"></tbody>
-        </table>
-      </div>
-    </section>
-
-    <aside class="card phone" id="phone" aria-live="polite">
-      <!-- Idle -->
-      <div id="phone-idle" class="phone-idle">
-        <div class="idle-icon" aria-hidden="true">
-          <svg viewBox="0 0 24 24" width="40" height="40"><path fill="currentColor" d="M6.6 10.8a15.1 15.1 0 0 0 6.6 6.6l2.2-2.2c.3-.3.7-.4 1-.2 1.1.4 2.3.6 3.6.6.6 0 1 .4 1 1V20c0 .6-.4 1-1 1A17 17 0 0 1 3 4c0-.6.4-1 1-1h3.5c.6 0 1 .4 1 1 0 1.3.2 2.5.6 3.6.1.3 0 .7-.2 1l-2.3 2.2z"/></svg>
-        </div>
-        <h3>Call simulator</h3>
-        <p class="muted">Pick a patient and press <strong>Call</strong>. The AI agent phones them, and <em>you</em> play the patient: type or speak your answers.</p>
-        <p class="muted small">Press <strong>Voicemail</strong> to see what happens when nobody picks up.</p>
-      </div>
-
-      <!-- Active / finished call -->
-      <div id="phone-call" class="phone-call hidden">
-        <div class="call-head">
-          <div>
-            <div class="call-name" id="call-name"></div>
-            <div class="call-meta"><span id="call-status" class="pulse">Connecting…</span> · <span id="call-timer">0:00</span></div>
-          </div>
-          <label class="toggle" title="Read agent replies out loud">
-            <input type="checkbox" id="sound-toggle" checked /> <span>Sound</span>
-          </label>
-        </div>
-
-        <details class="roleplay" id="roleplay" open>
-          <summary>You are playing the patient</summary>
-          <dl id="roleplay-info"></dl>
-        </details>
-
-        <div id="transcript" class="transcript"></div>
-
-        <div id="call-input" class="call-input">
-          <div id="quick-replies" class="chips"></div>
-          <form id="reply-form" class="reply-row">
-            <button type="button" id="mic-btn" class="btn icon" title="Speak your answer">
-              <svg viewBox="0 0 24 24" width="18" height="18"><path fill="currentColor" d="M12 14a3 3 0 0 0 3-3V5a3 3 0 1 0-6 0v6a3 3 0 0 0 3 3zm5-3a5 5 0 0 1-10 0H5a7 7 0 0 0 6 6.9V21h2v-3.1a7 7 0 0 0 6-6.9h-2z"/></svg>
-            </button>
-            <input id="reply-input" type="text" autocomplete="off" placeholder="Answer as the patient…" maxlength="500" />
-            <button type="submit" class="btn primary" id="send-btn">Send</button>
-          </form>
-          <div class="call-actions">
-            <label class="toggle small" title="Turn the mic on automatically after the agent finishes speaking">
-              <input type="checkbox" id="handsfree-toggle" /> <span>Hands-free</span>
-            </label>
-            <button id="hangup-btn" class="btn danger small">End call</button>
-          </div>
-        </div>
-
-        <div id="call-result" class="call-result hidden"></div>
-      </div>
-    </aside>
-
-    <section class="card log">
-      <div class="card-head">
-        <div>
-          <h2>Call log</h2>
-          <p class="muted">Every call the agent made, with transcript and notes for staff</p>
-        </div>
-      </div>
-      <div id="call-log" class="call-log"></div>
-    </section>
-  </main>
+  </div>
 
   <div id="toast" class="toast hidden" role="alert"></div>
   <script src="app.js"></script>

@@ -40,7 +40,12 @@ src/agents/openaiAgent.js  OpenAI agent: system prompt + tools (verify_identity,
 src/agents/demoAgent.js    Scripted agent with the same flow, used when there is no OpenAI key
 src/tts.js                 ElevenLabs text-to-speech
 public/                    Frontend (plain HTML/CSS/JS): dashboard, call simulator, call log
+public/flowstate/          FlowState design system tokens (colour, type, spacing, radius, shadows, motion)
 ```
+
+### Design
+
+The UI is built on the **FlowState design system**. `public/flowstate/` holds its token files unchanged. `public/styles.css` restates the FlowState components as plain CSS classes, because this app doesn't use React. The shell is a black page with a top bar, a flush sidebar, and one rim-lit navy content card. Inside it are a hero card, Surface blocks, a StatsCard, Tags, Switches, a Loader and a Modal. Text is set in Raleway, and icons are Lucide outline.
 
 ### API
 
