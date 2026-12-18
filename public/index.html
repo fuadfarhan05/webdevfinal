@@ -4,14 +4,12 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>PCP Helper · No-Show Call Assistant</title>
-  <!-- FlowState design system tokens (colour, type, spacing, radius, shadows, motion) -->
   <link rel="stylesheet" href="flowstate/styles.css" />
   <link rel="stylesheet" href="styles.css" />
   <script src="https://unpkg.com/lucide@0.453.0/dist/umd/lucide.min.js"></script>
 </head>
 <body>
   <div class="shell">
-    <!-- TopBar: wordmark left, actions right. No fill. -->
     <header class="topbar">
       <a class="wordmark" href="#queue" data-nav="queue">PCP Helper</a>
       <div class="topbar-actions">
@@ -22,7 +20,6 @@
     </header>
 
     <div class="frame">
-      <!-- Sidebar: flush column, label rows, selection by colour only -->
       <nav class="sidebar" aria-label="Primary">
         <ul>
           <li><button class="nav-item" type="button" data-nav="queue"><span class="icon" data-icon="phone"></span>Follow-up Queue</button></li>
@@ -36,9 +33,7 @@
         </div>
       </nav>
 
-      <!-- ContentCard: the one navy slab -->
       <section class="content-card">
-        <!-- ===== Queue view ===== -->
         <main id="view-queue" class="view" aria-label="Follow-up queue">
           <section class="hero">
             <h2 class="hero-greeting">Welcome back, <span class="bold">Front Desk</span></h2>
@@ -61,7 +56,6 @@
               <div class="surface list" id="patient-rows"></div>
             </section>
 
-            <!-- Call simulator -->
             <aside class="surface phone" id="phone" aria-live="polite">
               <div id="phone-idle" class="phone-idle">
                 <span class="icon idle-icon" data-icon="phone-call"></span>
@@ -129,7 +123,6 @@
           </section>
         </main>
 
-        <!-- ===== Call log view ===== -->
         <main id="view-log" class="view hidden" aria-label="Call log">
           <div class="section-header lg">
             <div>
@@ -143,7 +136,6 @@
     </div>
   </div>
 
-  <!-- Modal: navy, not white -->
   <div id="modal" class="modal-scrim hidden" role="dialog" aria-modal="true" aria-labelledby="modal-title">
     <div class="modal">
       <h3 id="modal-title">Reset the demo?</h3>

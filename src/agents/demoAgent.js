@@ -1,6 +1,3 @@
-// Scripted agent used when no OpenAI key is configured.
-// It follows the same call flow and uses the same store actions as the AI agent,
-// so the dashboard, outcomes and bookings behave identically.
 const store = require('../store');
 
 const MONTHS = ['january', 'february', 'march', 'april', 'may', 'june', 'july', 'august', 'september', 'october', 'november', 'december'];
@@ -44,12 +41,13 @@ function listSlots(slots) {
   return `${parts.slice(0, -1).join(', ')}, or ${parts[parts.length - 1]}`;
 }
 
-// Figure out which of the offered slots the caller picked.
 function pickSlot(text, offered, { ordinals = true, minScore = 1 } = {}) {
   const t = text.toLowerCase();
   if (ordinals && /\b(first|1st)\b/.test(t)) return offered[0];
+
   if (ordinals && /\b(second|2nd|middle)\b/.test(t)) return offered[1];
   if (ordinals && /\b(third|3rd)\b/.test(t)) return offered[2];
+
   if (ordinals && /\b(last|latest)\b/.test(t)) return offered[offered.length - 1];
 
   const times = [...t.matchAll(/\b(\d{1,2})(?::(\d{2}))?\s*(a\.?m\.?|p\.?m\.?)?(?!\s*(st|nd|rd|th))\b/g)];
@@ -60,21 +58,30 @@ function pickSlot(text, offered, { ordinals = true, minScore = 1 } = {}) {
     const d = new Date(s.at);
     let score = 0;
     if (t.includes(WEEKDAYS[d.getDay()])) score += 2;
-    else if (namesADay) continue; // they asked for a different day
+    else if (namesADay) continue;
     for (const [, hh, mm, ampm] of times) {
       let h = Number(hh);
       if (ampm && ampm.startsWith('p') && h < 12) h += 12;
-      if (ampm && ampm.startsWith('a') && h === 12) h = 0;
+      if (ampm && ampm.startsWith('a') && h == 12) h = 0;
       const hourOk = ampm ? h === d.getHours() : h % 12 === d.getHours() % 12;
       const minOk = mm === undefined || Number(mm) === d.getMinutes();
       if (hourOk && minOk) score += 3;
     }
-    if (score > bestScore) { best = s; bestScore = score; }
+    if (score > bestScore) 
+      { 
+        
+        best = s; bestScore = score; 
+      
+      }
   }
   if (best && bestScore >= minScore) return best;
+
   if (!ordinals) return null;
+
   if (/\bone\b/.test(t)) return offered[0];
+
   if (/\btwo\b/.test(t)) return offered[1];
+
   if (/\bthree\b/.test(t)) return offered[2];
   return null;
 }
@@ -86,12 +93,14 @@ function finish(call, outcome, summary, text) {
 
 async function start(call, patient) {
   const { agentName, name } = store.CLINIC;
+
   call.internal.demo = { step: 'confirm_person', page: 0, offered: [], chosen: null };
   return `Hi, this is ${agentName}, an automated assistant calling from ${name}. Am I speaking with ${patient.name}?`;
 }
 
 async function reply(call, text) {
   const s = call.internal.demo;
+
   const patient = store.getPatient(call.patientId);
   const { name: clinic, phone } = store.CLINIC;
   const yn = intent(text);
@@ -102,11 +111,12 @@ async function reply(call, text) {
         s.step = 'verify_dob';
         return `Thanks, ${patient.firstName}. To protect your privacy, could you please confirm your date of birth?`;
       }
-      if (yn === 'no') {
+      if (yn === 'no') 
+        {
         return finish(call, 'wrong_person', `Reached someone other than ${patient.name}. Asked them to have ${patient.firstName} call the office.`,
           `No problem. Could you please ask ${patient.firstName} to give ${clinic} a call at ${phone}? Thank you, and have a great day.`);
       }
-      return `Sorry, I didn't catch that. Am I speaking with ${patient.name}?`;
+      return `Sorry, I didn't catch that. Am I speaking to ${patient.name}?`;
     }
 
     case 'verify_dob': {
@@ -115,7 +125,7 @@ async function reply(call, text) {
       if (result.verified) {
         s.step = 'offer';
         const a = result.appointment;
-        return `Thank you. I'm calling because we missed you for your ${a.visitType.toLowerCase()} with ${a.doctor} on ${a.missedAt}. Would you like to reschedule?`;
+        return `Thank you. I'm calling because we missed you for ${a.visitType.toLowerCase()} with ${a.doctor} on ${a.missedAt}. Would you like to reschedule?`;
       }
       if (result.attemptsLeft > 0) return `I'm sorry, that doesn't match our records. Could you say your date of birth once more, including the year?`;
       return finish(call, 'unverified', 'Caller could not verify date of birth after two attempts.',
@@ -140,7 +150,6 @@ async function reply(call, text) {
         return finish(call, 'callback_requested', `${patient.firstName} wants to reschedule but asked for a callback to choose a time.`,
           `Sure, I'll have our front desk call you to find a time. Thanks, ${patient.firstName}!`);
       }
-      // A slot that was offered, or any open slot they named by day and time.
       const open = store.openSlotsFor(patient);
       const slot = pickSlot(text, s.offered) || pickSlot(text, open, { ordinals: false, minScore: 5 });
       if (slot) {
@@ -148,7 +157,7 @@ async function reply(call, text) {
         s.step = 'confirm_slot';
         return `Great. That's ${store.formatSlot(slot.at)} with ${patient.doctor}. Should I book it?`;
       }
-      // They named a day but no exact time: offer what's open that day.
+      //Making sure all the information needed is collected to do action
       const day = WEEKDAYS.find((d) => text.toLowerCase().includes(d));
       const sameDay = day && open.filter((o) => WEEKDAYS[new Date(o.at).getDay()] === day).slice(0, 3);
       if (sameDay && sameDay.length) {
@@ -163,13 +172,13 @@ async function reply(call, text) {
     }
 
     case 'confirm_slot': {
-      if (yn === 'yes') {
+      if (yn == 'yes') {
         const res = store.bookAppointment(call, s.chosen.id);
         if (!res.ok) { s.step = 'pick'; return `Sorry, that time was just taken. ${offerPage(s, patient)}`; }
         return finish(call, 'rescheduled', `Rescheduled to ${res.confirmed} with ${res.doctor}.`,
           `You're all set for ${res.confirmed} with ${res.doctor}. We'll send you a reminder the day before. Have a great day, ${patient.firstName}!`);
       }
-      if (yn === 'no') { s.step = 'pick'; return `No problem. Which other time works? I have ${listSlots(s.offered)}.`; }
+      if (yn == 'no') { s.step = 'pick'; return `No problem. Which other time works? I have ${listSlots(s.offered)}.`; }
       return `Should I go ahead and book ${store.formatSlot(s.chosen.at)}?`;
     }
 
@@ -187,13 +196,14 @@ async function reply(call, text) {
   }
 }
 
-// Order open slots so each group of three spreads across different days and times.
 function spreadSlots(slots) {
   const byDay = new Map();
   for (const sl of slots) {
     const key = new Date(sl.at).toDateString();
-    if (!byDay.has(key)) byDay.set(key, []);
+    if 
+    (!byDay.has(key)) byDay.set(key, []);
     byDay.get(key).push(sl);
+
   }
   const days = [...byDay.values()].map((list, i) => list.slice(i % list.length).concat(list.slice(0, i % list.length)));
   const out = [];
@@ -205,10 +215,12 @@ function spreadSlots(slots) {
 
 function offerPage(s, patient) {
   const open = spreadSlots(store.openSlotsFor(patient));
+
   const page = open.slice(s.page * 3, s.page * 3 + 3);
+
   if (page.length === 0) {
     s.step = 'reason';
-    return `I'm sorry, I don't have any other openings this week. Would you like a staff member to call you to find a time?`;
+    return `I'm sorry, I don't have any more openings this week. Would you like to speak with a staff member?`;
   }
   s.offered = page;
   s.step = 'pick';

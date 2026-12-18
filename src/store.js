@@ -1,17 +1,15 @@
-// In-memory data store with fictional seed data.
-// Everything resets when the server restarts (or via POST /api/reset).
 const crypto = require('crypto');
 
 const CLINIC = {
-  name: process.env.CLINIC_NAME || 'Riverside Family Medicine',
-  phone: process.env.CLINIC_PHONE || '(555) 014-2290',
-  agentName: process.env.AGENT_NAME || 'Ava',
+  name: process.env.CLINIC_NAME || 'Family Medicine',
+  phone: process.env.CLINIC_PHONE || '(123) 014-2290',
+  agentName: process.env.AGENT_NAME || 'John',
   minutesPerCall: Number(process.env.MINUTES_PER_CALL) || 4,
 };
 
-const DOCTORS = ['Dr. Priya Patel', 'Dr. Marcus Chen', 'Dr. Elena Rodriguez'];
+const DOCTORS = ['Dr. Dhoom', 'Dr. Strange', 'Dr. Who'];
 
-// All patients are fictional.
+//imported some test patients we want to keep all the info logged
 const PATIENT_SEED = [
   { name: 'Maria Gonzalez', dob: '1985-03-14', phone: '(555) 010-4821', doctor: 0, visit: 'Annual physical', time: [9, 30] },
   { name: 'James Whitaker', dob: '1962-11-02', phone: '(555) 010-7734', doctor: 1, visit: 'Blood pressure follow-up', time: [10, 15] },
@@ -106,7 +104,7 @@ function createCall(patient, mode) {
     summary: null,
     bookedSlotId: null,
     messages: [],
-    internal: {}, // agent-specific private state (LLM history, demo state machine)
+    internal: {},
   };
   state.calls.unshift(call);
   patient.status = 'in_call';
@@ -118,8 +116,6 @@ function addMessage(call, role, text) {
   call.messages.push(msg);
   return msg;
 }
-
-// ---- Actions shared by both agents (this is what the "tools" do) ----
 
 function verifyIdentity(call, dob) {
   const patient = getPatient(call.patientId);
@@ -146,7 +142,6 @@ function bookAppointment(call, slotId) {
   const slot = state.slots.find((s) => s.id === slotId);
   if (!slot || slot.doctor !== patient.doctor) return { ok: false, error: 'Unknown slot id.' };
   if (slot.bookedBy && slot.bookedBy !== patient.id) return { ok: false, error: 'That slot was just taken.' };
-  // Release a previously booked slot if the patient changes their mind.
   if (call.bookedSlotId && call.bookedSlotId !== slotId) {
     const prev = state.slots.find((s) => s.id === call.bookedSlotId);
     if (prev) prev.bookedBy = null;

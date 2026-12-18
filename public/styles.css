@@ -1,9 +1,3 @@
-/* PCP Helper on the FlowState design system.
-   Tokens come from flowstate/styles.css; the classes below restate the
-   FlowState React components (TopBar, Sidebar, ContentCard, Surface,
-   SectionHeader, Button, IconButton, Input, Switch, Tag, StatsCard,
-   ProgressBar, Loader, Modal) for a plain HTML/JS app. */
-
 * { box-sizing: border-box; }
 html, body { margin: 0; }
 body {
@@ -18,11 +12,9 @@ h2, h3, h4, p { margin: 0; }
 strong, .bold { font-weight: var(--fw-bold); }
 .hidden { display: none !important; }
 
-/* ---------- Icon (Lucide outline, inherits currentColor, sized in em) ---------- */
 .icon { display: inline-flex; flex-shrink: 0; width: 1em; height: 1em; line-height: 0; }
 .icon svg { width: 100%; height: 100%; display: block; overflow: visible; }
 
-/* ---------- Shell ---------- */
 .shell { min-height: 100vh; display: flex; flex-direction: column; }
 
 .topbar {
@@ -38,7 +30,6 @@ strong, .bold { font-weight: var(--fw-bold); }
 
 .frame { flex: 1; display: flex; align-items: stretch; min-height: 0; }
 
-/* Sidebar: flush, no fill, no border, no shadow */
 .sidebar {
   flex-shrink: 0; width: var(--sidebar-width);
   padding: 0 var(--sp-16) var(--sp-24);
@@ -64,7 +55,6 @@ strong, .bold { font-weight: var(--fw-bold); }
 .sidebar-foot-value { font-size: var(--fs-14); font-weight: var(--fw-semibold); color: var(--text-nav); }
 .sidebar-foot-sub { font-size: var(--fs-13); color: var(--text-inactive); }
 
-/* ContentCard: the one element with a large shadow */
 .content-card {
   flex: 1; min-width: 0;
   margin: 0 var(--sp-24) var(--sp-24) 0;
@@ -76,13 +66,11 @@ strong, .bold { font-weight: var(--fw-bold); }
 }
 .view { padding: var(--sp-32); display: flex; flex-direction: column; gap: var(--sp-40); }
 
-/* ---------- SectionHeader ---------- */
 .section-header { display: flex; align-items: flex-end; justify-content: space-between; gap: var(--sp-16); margin-bottom: var(--sp-16); }
 .section-header h3 { font-size: var(--fs-20); font-weight: var(--fw-semibold); line-height: 1.25; }
 .section-header.lg h3 { font-size: var(--fs-26); }
 .section-header p { margin-top: 6px; font-size: var(--fs-13); color: var(--text-muted); text-wrap: pretty; }
 
-/* ---------- Surface: the one inner card ---------- */
 .surface {
   border-radius: var(--r-16);
   border: 1px solid rgba(255, 255, 255, .09);
@@ -90,7 +78,6 @@ strong, .bold { font-weight: var(--fw-bold); }
   box-shadow: var(--sh-feature-card);
 }
 
-/* ---------- HeroCard ---------- */
 .hero {
   padding: var(--sp-36) var(--sp-32) var(--sp-40);
   border-radius: var(--r-24);
@@ -113,7 +100,6 @@ strong, .bold { font-weight: var(--fw-bold); }
 }
 .hero-action { display: flex; justify-content: flex-end; }
 
-/* ---------- Button: one shape, colour-only variants ---------- */
 .btn {
   font-family: var(--font-core); font-weight: var(--fw-bold); font-size: var(--fs-14);
   padding: 10px 18px; border: 1px solid transparent; border-radius: var(--r-12);
@@ -134,7 +120,6 @@ strong, .bold { font-weight: var(--fw-bold); }
 .btn:disabled { opacity: .4; cursor: not-allowed; }
 .btn:focus-visible, .icon-btn:focus-visible, .chip:focus-visible { outline: none; box-shadow: var(--ring-focus); }
 
-/* IconButton */
 .icon-btn {
   width: 42px; height: 42px; flex-shrink: 0; display: grid; place-items: center; padding: 0; cursor: pointer;
   font-size: 17px; border-radius: var(--r-12);
@@ -146,7 +131,6 @@ strong, .bold { font-weight: var(--fw-bold); }
 .icon-btn.on { background: var(--fs-blue-450); color: var(--fs-white); border-color: transparent; }
 .icon-btn:disabled { opacity: .4; cursor: not-allowed; }
 
-/* Input */
 .input {
   width: 100%; min-width: 0; padding: 12px 14px; border-radius: var(--r-12);
   border: 1px solid rgba(255, 255, 255, .12); background: rgba(255, 255, 255, .04);
@@ -157,7 +141,6 @@ strong, .bold { font-weight: var(--fw-bold); }
 .input:focus { border-color: var(--fs-blue-450); }
 .input:disabled { opacity: .5; }
 
-/* Switch */
 .switch { position: relative; white-space: nowrap; display: inline-flex; align-items: center; gap: var(--sp-10); cursor: pointer; user-select: none; font-size: var(--fs-13); font-weight: var(--fw-semibold); color: var(--text-nav); }
 .switch input { position: absolute; opacity: 0; width: 1px; height: 1px; margin: -1px; }
 .switch-track {
@@ -174,7 +157,6 @@ strong, .bold { font-weight: var(--fw-bold); }
 .switch input:checked + .switch-track .switch-knob { left: 19px; background: var(--fs-white); }
 .switch input:focus-visible + .switch-track { box-shadow: var(--ring-focus); }
 
-/* Tag */
 .tag {
   display: inline-flex; align-items: center; gap: 6px; padding: 4px 10px; border-radius: var(--r-8);
   font-size: var(--fs-12); font-weight: var(--fw-semibold); white-space: nowrap;
@@ -183,7 +165,6 @@ strong, .bold { font-weight: var(--fw-bold); }
 .tag.selected { border-color: rgba(117, 168, 255, .45); background: rgba(117, 168, 255, .14); color: var(--fs-blue-150); }
 .tag .icon { font-size: 13px; }
 
-/* ---------- Queue ---------- */
 .work-grid { display: grid; grid-template-columns: minmax(0, 1fr) 370px; gap: var(--sp-24); align-items: start; }
 
 .list { overflow: hidden; }
@@ -202,7 +183,6 @@ strong, .bold { font-weight: var(--fw-bold); }
 .row-status { display: flex; flex-direction: column; align-items: flex-start; gap: 4px; }
 .row-actions { display: inline-flex; align-items: center; gap: var(--sp-8); }
 
-/* ---------- Call simulator ---------- */
 .phone { position: sticky; top: var(--sp-24); height: min(720px, calc(100vh - 48px)); display: flex; flex-direction: column; overflow: hidden; }
 .phone-idle { margin: auto; text-align: center; padding: var(--sp-32); max-width: 300px; display: flex; flex-direction: column; align-items: center; gap: var(--sp-10); }
 .idle-icon { font-size: 24px; color: var(--text-muted); margin-bottom: var(--sp-6); }
@@ -235,7 +215,6 @@ strong, .bold { font-weight: var(--fw-bold); }
 .msg.system { align-self: center; font-size: var(--fs-12); color: var(--text-inactive); }
 .msg.speaking .bubble { border-color: var(--fs-blue-300); }
 
-/* Loader: one status line over a 2px hairline rule */
 .loader { width: 70%; align-self: flex-start; }
 .loader-title { display: block; font-size: var(--fs-13); font-weight: var(--fw-semibold); color: var(--text-muted); margin-bottom: var(--sp-10); }
 .loader-rule { position: relative; height: 2px; border-radius: 2px; background: rgba(255, 255, 255, .09); overflow: hidden; }
@@ -264,7 +243,6 @@ strong, .bold { font-weight: var(--fw-bold); }
 .result-booked .label { display: block; font-size: var(--fs-12); font-weight: var(--fw-semibold); color: var(--text-inactive); }
 .result-foot { font-size: var(--fs-13); color: var(--text-inactive); }
 
-/* ---------- StatsCard + ProgressBar ---------- */
 .stats { overflow: hidden; }
 .stats-row { display: flex; flex-wrap: wrap; gap: var(--sp-40); padding: var(--sp-20); }
 .stat { display: flex; flex-direction: column; gap: var(--sp-2); }
@@ -278,7 +256,6 @@ strong, .bold { font-weight: var(--fw-bold); }
 .progress-fill { height: 100%; width: 0; border-radius: var(--r-full); background: var(--accent-cta); transition: width .5s ease; }
 .progress-label { flex-shrink: 0; white-space: nowrap; font-size: 12.5px; font-weight: var(--fw-semibold); color: var(--text-muted); }
 
-/* ---------- Call log (ArchiveCard rows on Surface) ---------- */
 .log-list { display: flex; flex-direction: column; gap: var(--sp-12); }
 .log-empty { padding: var(--sp-24); font-size: var(--fs-14); color: var(--text-muted); }
 .log-item { transition: background var(--dur-fast) ease, border-color var(--dur-fast) ease; }
@@ -296,7 +273,6 @@ strong, .bold { font-weight: var(--fw-bold); }
 .log-lines { display: flex; flex-direction: column; gap: 6px; font-size: 13.5px; color: var(--text-muted); }
 .log-lines b { color: var(--text-body); font-weight: var(--fw-semibold); }
 
-/* ---------- Modal + toast ---------- */
 .modal-scrim { position: fixed; inset: 0; z-index: 100; background: rgba(0, 0, 0, .62); backdrop-filter: var(--blur-scrim); display: flex; align-items: center; justify-content: center; padding: var(--sp-20); }
 .modal {
   width: min(440px, 100%); padding: var(--sp-28); border-radius: var(--r-20);
@@ -314,7 +290,6 @@ strong, .bold { font-weight: var(--fw-bold); }
   box-shadow: var(--sh-pop);
 }
 
-/* ---------- Responsive ---------- */
 @media (max-width: 1180px) {
   .work-grid { grid-template-columns: 1fr; }
   .phone { position: static; height: 640px; }

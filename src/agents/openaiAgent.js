@@ -1,6 +1,3 @@
-// AI agent powered by the OpenAI Chat Completions API with tool calling.
-// The model never sees the patient's date of birth or appointment details up front:
-// it has to call verify_identity first, and the server checks the answer.
 const store = require('../store');
 
 const API_URL = 'https://api.openai.com/v1/chat/completions';
@@ -99,7 +96,6 @@ function runTool(call, name, args) {
   }
 }
 
-// Runs the model until it produces something to say to the caller.
 async function respond(call) {
   const history = call.internal.history;
   const spoken = [];
@@ -112,11 +108,10 @@ async function respond(call) {
 
     for (const tc of msg.tool_calls) {
       let args = {};
-      try { args = JSON.parse(tc.function.arguments || '{}'); } catch { /* keep empty */ }
+      try { args = JSON.parse(tc.function.arguments || '{}'); } catch {}
       const result = runTool(call, tc.function.name, args);
       history.push({ role: 'tool', tool_call_id: tc.id, content: JSON.stringify(result) });
     }
-    // If the call ended and the model already said goodbye, we're done.
     if (call.ended && msg.content) break;
   }
   let text = spoken.join(' ').trim();
