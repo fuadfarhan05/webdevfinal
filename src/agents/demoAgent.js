@@ -1,15 +1,20 @@
-const store = require('../store');
+const store = require('./store');
 
 const MONTHS = ['january', 'february', 'march', 'april', 'may', 'june', 'july', 'august', 'september', 'october', 'november', 'december'];
 const WEEKDAYS = ['sunday', 'monday', 'tuesday', 'wednesday', 'thursday', 'friday', 'saturday'];
 
+//this is the regex version so all kinds of answers are done
+//I want to be able to make inputs be through voice instead of text next
 const YES = /\b(yes|yeah|yep|yup|ya|sure|correct|speaking|that'?s me|this is (he|she|him|her|me)|it'?s me|ok(ay)?|please|sounds good|right|absolutely|definitely|go ahead|perfect|works)\b/i;
 const NO = /\b(no|nope|nah|not|wrong|don'?t|can'?t|cannot|won'?t)\b/i;
 const CALLBACK = /\b(call (me )?back|call me later|callback|later|busy|another time|talk to (a )?(person|human|someone|staff))\b/i;
 
 function intent(text) {
   const y = text.match(YES);
+
   const n = text.match(NO);
+
+
   if (y && !n) return 'yes';
   if (n && !y) return 'no';
   if (y && n) return y.index < n.index ? 'yes' : 'no';
@@ -19,10 +24,14 @@ function intent(text) {
 function dobMatches(text, dob) {
   const [y, m, d] = dob.split('-').map(Number);
   const t = text.toLowerCase();
-  if (!t.includes(String(y))) return false;
+
+  if (!t.includes(String(y))) 
+    return false;
   const month = MONTHS[m - 1];
-  if (t.includes(month) || new RegExp(`\\b${month.slice(0, 3)}\\b`).test(t)) {
+  if (t.includes(month) || new RegExp(`\\b${month.slice(0, 3)}\\b`).test(t)) 
+    {
     return new RegExp(`\\b0?${d}(st|nd|rd|th)?\\b`).test(t);
+
   }
   const nums = (t.match(/\d+/g) || []).map(Number);
   return nums[0] === m && nums[1] === d;
@@ -45,21 +54,30 @@ function pickSlot(text, offered, { ordinals = true, minScore = 1 } = {}) {
   const t = text.toLowerCase();
   if (ordinals && /\b(first|1st)\b/.test(t)) return offered[0];
 
-  if (ordinals && /\b(second|2nd|middle)\b/.test(t)) return offered[1];
-  if (ordinals && /\b(third|3rd)\b/.test(t)) return offered[2];
+  if (ordinals && /\b(second|2nd|middle)\b/.test(t)) 
+    return offered[1];
+  if (ordinals && /\b(third|3rd)\b/.test(t)) 
+    return offered[2];
 
-  if (ordinals && /\b(last|latest)\b/.test(t)) return offered[offered.length - 1];
+  if (ordinals && /\b(last|latest)\b/.test(t)) 
+    return offered[offered.length - 1];
 
   const times = [...t.matchAll(/\b(\d{1,2})(?::(\d{2}))?\s*(a\.?m\.?|p\.?m\.?)?(?!\s*(st|nd|rd|th))\b/g)];
   let best = null;
+
   let bestScore = 0;
   const namesADay = WEEKDAYS.some((w) => t.includes(w));
-  for (const s of offered) {
+  for (const s of offered) 
+    {
     const d = new Date(s.at);
     let score = 0;
     if (t.includes(WEEKDAYS[d.getDay()])) score += 2;
     else if (namesADay) continue;
-    for (const [, hh, mm, ampm] of times) {
+
+
+
+    for (const [, hh, mm, ampm] of times)
+       {
       let h = Number(hh);
       if (ampm && ampm.startsWith('p') && h < 12) h += 12;
       if (ampm && ampm.startsWith('a') && h == 12) h = 0;

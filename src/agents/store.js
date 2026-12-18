@@ -26,14 +26,17 @@ const OUTCOMES = {
   declined: 'Declined',
   callback_requested: 'Callback requested',
   wrong_person: 'Reached someone else',
+
   unverified: 'Could not verify',
   voicemail: 'Left voicemail',
+
   hung_up: 'Call ended early',
   other: 'Needs staff follow-up',
 };
 
 const isWeekend = (d) => d.getDay() === 0 || d.getDay() === 6;
-function shiftBusinessDays(from, step) {
+function shiftBusinessDays(from, step) 
+{
   const d = new Date(from);
   do { d.setDate(d.getDate() + step); } while (isWeekend(d));
   return d;
@@ -50,6 +53,8 @@ let state;
 
 function seed() {
   const today = new Date();
+
+
   const missedDay = shiftBusinessDays(today, -1);
 
   const patients = PATIENT_SEED.map((p, i) => ({
@@ -59,6 +64,7 @@ function seed() {
     dob: p.dob,
     phone: p.phone,
     doctor: DOCTORS[p.doctor],
+
     visitType: p.visit,
     missedAt: at(missedDay, p.time).toISOString(),
     status: 'pending',
@@ -67,11 +73,14 @@ function seed() {
 
   const slots = [];
   let day = today;
+
   let n = 100;
   for (let dayIdx = 0; dayIdx < 4; dayIdx++) {
     day = shiftBusinessDays(day, 1);
-    for (const doctor of DOCTORS) {
-      for (const t of SLOT_TIMES) {
+    for (const doctor of DOCTORS) 
+      {
+      for (const t of SLOT_TIMES) 
+        {
         slots.push({ id: `S${++n}`, doctor, at: at(day, t).toISOString(), bookedBy: null });
       }
     }
@@ -142,6 +151,7 @@ function bookAppointment(call, slotId) {
   const slot = state.slots.find((s) => s.id === slotId);
   if (!slot || slot.doctor !== patient.doctor) return { ok: false, error: 'Unknown slot id.' };
   if (slot.bookedBy && slot.bookedBy !== patient.id) return { ok: false, error: 'That slot was just taken.' };
+  // Release a previously booked slot if the patient changes their mind.
   if (call.bookedSlotId && call.bookedSlotId !== slotId) {
     const prev = state.slots.find((s) => s.id === call.bookedSlotId);
     if (prev) prev.bookedBy = null;

@@ -1,4 +1,4 @@
-const store = require('../store');
+const store = require('./store');
 
 const API_URL = 'https://api.openai.com/v1/chat/completions';
 const model = () => process.env.OPENAI_MODEL || 'gpt-4o-mini';
@@ -8,7 +8,7 @@ const TOOLS = [
     type: 'function',
     function: {
       name: 'verify_identity',
-      description: 'Check the date of birth the caller gave against the patient record. On success returns the missed appointment and open slots.',
+      description: 'Always check the date of birth the caller gave against the patient record. On success returns the missed appointment and open slots.',
       parameters: {
         type: 'object',
         properties: { date_of_birth: { type: 'string', description: 'Date of birth the caller said, as YYYY-MM-DD.' } },
@@ -99,7 +99,8 @@ function runTool(call, name, args) {
 async function respond(call) {
   const history = call.internal.history;
   const spoken = [];
-  for (let step = 0; step < 6; step++) {
+  for (let step = 0; step < 6; step++) 
+    {
     const msg = await chat(history);
     history.push(msg);
     if (msg.content) spoken.push(msg.content.trim());
@@ -115,7 +116,7 @@ async function respond(call) {
     if (call.ended && msg.content) break;
   }
   let text = spoken.join(' ').trim();
-  if (!text) text = call.ended ? 'Thank you for your time. Goodbye!' : 'Sorry, could you say that again?';
+  if (!text) text = call.ended ? 'Thank you for your time. Goodbye!' : 'Sorry, could you say that one more time?';
   return text;
 }
 
